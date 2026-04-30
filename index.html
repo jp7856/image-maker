@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Editorial Image Selector Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0f0f0f;
+  --surface:#1a1a1a;
+  --surface2:#222;
+  --border:#2e2e2e;
+  --accent:#c8a96e;
+  --accent2:#e8c98e;
+  --text:#f0ede8;
+  --text2:#a0998e;
+  --text3:#5a5550;
+  --newsis:#4a9eff;
+  --getty:#e85d4a;
+  --iclick:#5dbe8a;
+  --radius:6px;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:48px 20px;
+}
+
+.wrap{max-width:800px;margin:0 auto}
+
+header{margin-bottom:48px}
+.logo{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;
+  color:var(--accent);
+  letter-spacing:-0.5px;
+  margin-bottom:6px;
+}
+.logo span{font-style:italic;color:var(--accent2)}
+.tagline{font-size:13px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase}
+
+.input-area{margin-bottom:32px}
+label{
+  display:block;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--text3);
+  margin-bottom:10px;
+}
+textarea{
+  width:100%;
+  height:160px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  color:var(--text);
+  resize:vertical;
+  transition:border-color .2s;
+  line-height:1.6;
+}
+textarea:focus{outline:none;border-color:var(--accent)}
+textarea::placeholder{color:var(--text3)}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--accent);
+  color:#0f0f0f;
+  border:none;
+  border-radius:var(--radius);
+  padding:12px 28px;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .2s,transform .1s;
+  margin-top:12px;
+}
+.btn:hover{background:var(--accent2)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* 결과 */
+.result{display:none;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:20px;
+  background:var(--accent);
+  color:#0f0f0f;
+  margin-bottom:8px;
+}
+
+.strategy-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  margin-bottom:24px;
+}
+.strategy-box .label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+.strategy-box p{font-size:14px;color:var(--text2);line-height:1.6}
+
+.section{margin-bottom:28px}
+.section-title{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--text3);
+  margin-bottom:14px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+
+/* 사이트 우선순위 */
+.priority-row{display:flex;gap:8px;flex-wrap:wrap}
+.priority-tag{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  background:var(--surface2);
+  border:1px solid var(--border);
+}
+.priority-tag.rank-1{border-color:var(--accent);color:var(--accent)}
+.priority-tag .rank-num{
+  font-size:10px;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:currentColor;
+  color:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.dot-newsis{color:var(--newsis)}
+.dot-getty{color:var(--getty)}
+.dot-iclick{color:var(--iclick)}
+
+/* 검색어 + 링크 */
+.site-block{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+.site-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+}
+.site-dot{width:8px;height:8px;border-radius:50%}
+.site-name{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
+.site-links{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+
+.search-link{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  text-decoration:none;
+  transition:border-color .15s,background .15s;
+}
+.search-link:hover{border-color:var(--accent);background:#252018}
+.search-link .query{font-size:13px;color:var(--text);flex:1}
+.search-link .open-icon{
+  font-size:11px;
+  color:var(--text3);
+  white-space:nowrap;
+  display:flex;align-items:center;gap:4px;
+}
+.search-link:hover .open-icon{color:var(--accent)}
+
+/* 통과/탈락 */
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+}
+.rule-box.pass{border-top:2px solid #5dbe8a}
+.rule-box.fail{border-top:2px solid #e85d4a}
+.rule-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.rule-title.pass{color:#5dbe8a}
+.rule-title.fail{color:#e85d4a}
+.rule-list{list-style:none}
+.rule-list li{font-size:12px;color:var(--text2);padding:4px 0;line-height:1.5}
+.rule-list li::before{content:'— ';color:var(--text3)}
+
+/* 크롭 가이드 */
+.crop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.crop-item{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:10px 14px;
+}
+.crop-item .ci-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.crop-item .ci-val{font-size:13px;color:var(--text2)}
+
+/* 키워드 태그 */
+.kw-tags{display:flex;flex-wrap:wrap;gap:6px}
+.kw-tag{
+  padding:4px 12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  font-size:12px;
+  color:var(--text2);
+}
+
+@media(max-width:500px){
+  .rules-grid,.crop-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Editorial Image <span>Selector</span> Pro</div>
+    <div class="tagline">NE Times 편집 이미지 검색 가이드</div>
+  </header>
+
+  <div class="input-area">
+    <label>기사 본문 또는 요약 입력</label>
+    <textarea id="articleText" placeholder="기사 텍스트를 붙여넣으세요. 제목, 본문, 요약 모두 가능합니다."></textarea>
+    <button class="btn" id="analyzeBtn" onclick="analyze()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      이미지 전략 분석
+    </button>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+async function analyze() {
+  const text = document.getElementById('articleText').value.trim();
+  if (!text) { alert('기사 텍스트를 입력해주세요.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '분석 중...';
+
+  try {
+    const res = await fetch('/.netlify/functions/editorial-search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    renderResult(data);
+  } catch(e) {
+    alert('오류가 발생했습니다: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> 이미지 전략 분석`;
+  }
+}
+
+function renderResult(data) {
+  const siteColors = { newsis: 'var(--newsis)', getty: 'var(--getty)', iclickart: 'var(--iclick)' };
+  const siteKeys = { 'Prime Newsis': 'newsis', 'Getty Images': 'getty', 'iClickArt': 'iclickart' };
+
+  const priorityHtml = data.sitePriority.map((site, i) => {
+    const key = siteKeys[site] || 'newsis';
+    const cls = i === 0 ? 'rank-1' : '';
+    return `<div class="priority-tag ${cls}" style="color:${siteColors[key]}">
+      <span class="rank-num" style="background:${siteColors[key]};color:#0f0f0f">${i+1}</span>
+      ${site}
+    </div>`;
+  }).join('');
+
+  const sitesHtml = Object.entries(data.searchLinks).map(([key, site]) => {
+    const color = siteColors[key] || 'var(--accent)';
+    const linksHtml = site.links.map(l => `
+      <a class="search-link" href="${l.url}" target="_blank" rel="noopener">
+        <span class="query">${l.query}</span>
+        <span class="open-icon">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          검색 열기
+        </span>
+      </a>`).join('');
+    return `<div class="site-block">
+      <div class="site-header">
+        <div class="site-dot" style="background:${color}"></div>
+        <div class="site-name" style="color:${color}">${site.label}</div>
+      </div>
+      <div class="site-links">${linksHtml}</div>
+    </div>`;
+  }).join('');
+
+  const passHtml = data.passRules.map(r => `<li>${r}</li>`).join('');
+  const failHtml = data.failRules.map(r => `<li>${r}</li>`).join('');
+  const kwHtml = data.keywords.map(k => `<span class="kw-tag">${k}</span>`).join('');
+  const crop = data.cropGuide;
+
+  document.getElementById('result').innerHTML = `
+    <div class="badge">${data.typeName}</div>
+
+    <div class="strategy-box">
+      <div class="label">이미지 전략</div>
+      <p>${data.strategy}</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">추출 키워드</div>
+      <div class="kw-tags">${kwHtml}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">사이트 우선순위</div>
+      <div class="priority-row">${priorityHtml}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">사이트별 검색 — 클릭하면 바로 열립니다</div>
+      ${sitesHtml}
+    </div>
+
+    <div class="section">
+      <div class="section-title">통과 / 탈락 기준</div>
+      <div class="rules-grid">
+        <div class="rule-box pass">
+          <div class="rule-title pass">✓ 통과</div>
+          <ul class="rule-list">${passHtml}</ul>
+        </div>
+        <div class="rule-box fail">
+          <div class="rule-title fail">✗ 탈락</div>
+          <ul class="rule-list">${failHtml}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">크롭 가이드</div>
+      <div class="crop-grid">
+        <div class="crop-item"><div class="ci-label">비율</div><div class="ci-val">${crop.ratio}</div></div>
+        <div class="crop-item"><div class="ci-label">위치</div><div class="ci-val">${crop.position}</div></div>
+        <div class="crop-item"><div class="ci-label">여백</div><div class="ci-val">${crop.margin}</div></div>
+        <div class="crop-item"><div class="ci-label">지면 용도</div><div class="ci-val">${crop.placement}</div></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
